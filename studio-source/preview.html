@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0c">
+<title>GLOCRL Mouse Control · Model O Classic</title>
+<style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,MANROPE_FONT) format("woff2");font-weight:200 800}
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,INTER_FONT) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+:root{font-family:Inter,Arial,sans-serif;color-scheme:dark;color:#f5f6fa;--sub:#acb0ba;--border:#ffffff1c;--surface:#17181c;--raised:#282a30;--panel-bg:linear-gradient(145deg,#1c1d21,#131418);--dock-bg:#1a1b20eb;--effect-bg:#222429;--effect-hover:#2d3037;--effect-text:#c7cad2;--active-bg:#f4f5f8;--active-text:#101115;--track:#e6e9ee;--track-rest:#393b42;--gutter:clamp(24px,4.4vw,88px);--panel:clamp(300px,24.4vw,364px);--gap:clamp(18px,3.2vh,42px)}
+body{margin:0;min-height:100vh;background:#000;overflow-x:hidden}
+:root[data-theme="matte"] body{background:radial-gradient(ellipse 45% 60% at 38% 49%,#343840 0%,#1d2026 42%,#0d0e11 79%,#08090b 100%)}
+:root[data-theme="plain"]{--surface:#0b0b0c;--raised:#1c1c1f;--panel-bg:#0d0d0f;--dock-bg:#0e0e10ef;--effect-bg:#171719;--effect-hover:#262629;--border:#ffffff23}
+:root[data-theme="light"]{color-scheme:light;color:#222631;--sub:#616875;--border:#17203022;--surface:#fff;--raised:#e8ebef;--panel-bg:linear-gradient(145deg,#fff,#f5f6f8);--dock-bg:#fffffff2;--effect-bg:#f1f3f6;--effect-hover:#e5e9ef;--effect-text:#424852;--active-bg:#222631;--active-text:#fff;--track:#343b47;--track-rest:#c6cbd4}
+:root[data-theme="light"] body{background:radial-gradient(ellipse 56% 57% at 38% 49%,#f1f3f6 0%,#fafbfc 65%,#fff 100%)}
+button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer;border:0;background:none;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:9px;transition:background .18s,color .18s,box-shadow .18s,transform .18s}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #4872e9;outline-offset:4px}
+button:active,a:active{transform:scale(.97)}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+header{position:absolute;inset:0 0 auto;height:90px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gutter);z-index:4}
+.brand,.actions,.headline,.finish,.row,.control-label,.hint,.dock,.angles,.zoom,.readout{display:flex;align-items:center}
+.brand{gap:10px;font-weight:900;letter-spacing:2.4px;font-size:18px}
+.brand svg{width:42px;height:34px;fill:currentColor;stroke:none}
+.brand small{font-size:13px;font-weight:500;letter-spacing:-.12px;color:var(--sub);padding:2px 0 2px 19px;border-left:1px solid var(--border);margin-left:8px}
+.actions{gap:10px}
+.icon-button,.export{height:43px;background:var(--surface);border:1px solid var(--border);border-radius:50%}
+.icon-button{width:43px}
+.export{border-radius:30px;padding:0 19px;font-size:13px;font-weight:610;letter-spacing:-.18px}
+.icon-button:hover,.export:hover,.zoom button:hover,.angles button:hover{background:var(--raised);box-shadow:0 1px 6px #0004}
+.export svg{width:17px}
+#stage{position:relative;width:calc(100% - var(--panel) - var(--gutter));height:100vh;height:100dvh;min-height:645px;isolation:isolate}
+#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab;position:absolute;inset:0}
+#scene:active{cursor:grabbing}
+.title{position:absolute;left:var(--gutter);top:clamp(99px,14.5vh,165px);pointer-events:none;z-index:2}
+h1,h2,p{margin:0}
+h1{font:750 clamp(31px,3.12vw,58px)/1.13 Manrope,sans-serif;letter-spacing:-.057em}
+.finish{margin-top:13px;color:var(--sub);font-size:14px;font-weight:480;letter-spacing:-.18px}
+#panel{position:absolute;top:100px;max-height:calc(100dvh - 132px);overflow-y:auto;width:var(--panel);right:var(--gutter);background:var(--panel-bg);border:1px solid var(--border);border-radius:26px;padding:clamp(22px,2.1vw,32px);box-shadow:0 23px 58px #0004,0 1px 1px #ffffff06 inset;z-index:2}
+.tabs{display:flex;gap:3px;overflow-x:auto;margin:16px -6px 18px;padding:3px 6px 7px;scrollbar-width:thin}
+.tabs button{flex:none;border-radius:9px;padding:9px 8px;font-size:11px;font-weight:650;color:var(--sub)}
+.tabs button[aria-selected=true]{background:var(--active-bg);color:var(--active-text)}
+.tabs button:hover:not([aria-selected=true]){background:var(--raised);color:inherit}
+.tab-panel>h2{margin-bottom:12px}
+.appearance{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:24px;font-size:13px;font-weight:600}
+#theme{font:inherit;font-size:12px;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:9px 21px 9px 9px;max-width:66%;cursor:pointer}
+#theme:focus-visible{outline:3px solid #4872e9;outline-offset:3px}
+.row,.control-label{justify-content:space-between}
+.headline{gap:10px}
+h2{font:760 20px/1.3 Manrope,sans-serif;letter-spacing:-.65px}
+.headline svg{width:22px;height:22px}
+#floatToggle{height:25px;width:44px;border-radius:22px;padding:3px;justify-content:start;background:#444750}
+#floatToggle:before{width:19px;height:19px;content:'';background:white;border-radius:100%;box-shadow:0 1px 3px #0002;transition:transform .22s}
+#floatToggle[aria-checked=true]{background:#f1f3f7}
+#floatToggle[aria-checked=true]:before{background:#111217;transform:translateX(19px)}
+#lighting{border:0;min-width:0;margin:0;padding:0}
+.control-label{font-size:13px;font-weight:550;letter-spacing:-.2px;margin-top:24px}
+.control-label output,.control-label .value,.readout{font-size:12px;color:var(--sub);font-weight:480;font-variant-numeric:tabular-nums}
+.effects{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.effects button{display:flex;flex-direction:column;border-radius:13px;height:75px;padding:10px 0 7px;background:var(--effect-bg);color:var(--effect-text);font-size:12px;font-weight:550;gap:8px;position:relative;border:1.5px solid transparent}
+.effects button:hover{background:var(--effect-hover)}
+.effects button[aria-pressed=true]{border-color:var(--active-bg);color:inherit;background:var(--raised);box-shadow:0 2px 5px #0002}
+.effects.hardware{margin:15px 0 18px}
+.effects.hardware button{height:42px;flex-direction:row;padding:0 5px;gap:0;font-size:12px}
+#applyLighting{width:100%;margin-top:18px}
+input[type=range]{appearance:none;display:block;width:100%;margin:5px 0 0;height:23px;background:transparent;cursor:pointer;--fill:50%}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:10px;background:linear-gradient(to right,var(--track) var(--fill),var(--track-rest) var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;margin-top:-5px;background:#fff;box-shadow:0 0 0 2px var(--surface),0 2px 5px #0007}
+input[type=range]::-moz-range-track{height:5px;border-radius:10px;background:linear-gradient(to right,var(--track) var(--fill),var(--track-rest) var(--fill))}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;border:2px solid var(--surface);background:#fff}
+#colors{margin-top:16px;align-items:center;gap:10px;justify-content:space-between}
+#colors:not([hidden]){display:flex}
+#colors button,#picker{width:24px;height:24px;display:grid;place-items:center;padding:0;background:var(--sw);border-radius:50%}
+#colors button[aria-pressed=true],#picker.active{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px #fff}
+#picker{position:relative;overflow:hidden;background:conic-gradient(#f34e74,#ffbf45,#4ee98d,#3fcbff,#9857ef,#f34e74)}
+#picker svg{width:16px;color:white;stroke-width:2}
+#custom{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#picker:focus-within{outline:2px solid #4872e9;outline-offset:4px}
+hr{border:0;border-top:1px solid var(--border);margin:25px 0}
+#layers .control-label{margin-top:17px}
+#resetLayers{font-size:12px;color:var(--sub);padding:5px 0 5px 8px}
+#resetLayers svg{width:16px;height:16px}
+#resetLayers:hover{color:white}
+#device-status{font-size:12px;color:var(--sub);line-height:1.4;margin:9px 0 4px}
+.device-line{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:12px}
+.device-line label{font-size:13px;font-weight:550;grid-column:1/-1}
+.device-line input,.device-line select{min-width:0;width:100%;height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--border);padding:0 10px;color:inherit;font:inherit}
+.device-line select{grid-column:1}
+.tab-panel .device-note{margin:10px 0 16px}
+.apply,.refresh{min-height:38px;padding:0 14px;border-radius:10px;background:var(--active-bg);color:var(--active-text);font-size:12px;font-weight:650}
+.apply:hover,.refresh:hover{filter:brightness(.87)}
+.apply:disabled{opacity:.42;cursor:not-allowed}
+.device-note{font-size:11px;line-height:1.45;color:var(--sub);margin-top:12px}
+#device-feedback{font-size:12px;line-height:1.4;min-height:18px;margin-top:13px;color:var(--sub)}
+.dock{position:absolute;bottom:var(--gap);left:50%;transform:translateX(-50%);gap:12px;flex-direction:column;white-space:nowrap}
+.angles,.zoom{background:var(--dock-bg);border:1px solid var(--border);backdrop-filter:blur(12px);border-radius:40px;box-shadow:0 4px 20px #0003;padding:5px;gap:2px}
+.angles button,.zoom button{height:37px;min-width:37px;padding:0 15px;font-size:13px;font-weight:550;border-radius:30px}
+.angles button svg{width:17px;height:17px}
+.angles button[aria-pressed=true]{background:var(--active-bg);color:var(--active-text)}
+.zoom button{padding:0}
+.zoom span{height:18px;border-left:1px solid var(--border);margin:0 3px}
+.zoom svg{width:18px}
+.controls{display:flex;gap:10px;align-items:center}
+.hint{font-size:12px;font-weight:470;gap:7px;color:var(--sub)}
+.hint svg{width:16px;height:16px}
+.hint b{width:3px;height:3px;border-radius:50%;background:#95999e;margin:0 4px}
+#message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:560;text-align:center;font-size:15px}
+.readout{position:absolute;right:var(--gutter);width:var(--panel);justify-content:center;bottom:calc(var(--gap) + 9px);gap:8px}
+.readout svg{width:17px}
+.readout{padding:9px;border-radius:22px}
+.readout:hover{background:var(--raised);color:white}
+dialog{width:min(900px,94vw);background:var(--surface);color:inherit;border:1px solid var(--border);border-radius:24px;padding:24px 30px 30px;box-shadow:0 24px 130px #0002;max-height:92dvh}
+dialog::backdrop{background:#030306a1;backdrop-filter:blur(5px)}
+dialog h2{font-size:24px}
+:root[data-theme="light"] #floatToggle[aria-checked=true]{background:#282e39}
+:root[data-theme="light"] #floatToggle[aria-checked=true]:before{background:#fff}
+:root[data-theme="light"] #resetLayers:hover,:root[data-theme="light"] .readout:hover{color:#222631}
+:root[data-theme="light"] #plan{background:radial-gradient(ellipse at center,#e5e9ee,#cdd3db)}
+dialog .icon-button{background:var(--raised);width:36px;height:36px}
+.drawing{display:grid;grid-template-columns:minmax(0,1fr) 246px;gap:30px;margin-top:20px;align-items:center}
+#plan{width:100%;border-radius:16px;background:radial-gradient(ellipse at center,#404550,#252830)}
+h3{margin:0;font:740 21px Manrope;letter-spacing:-.6px}
+.drawing p{font-size:13px;color:var(--sub);margin:20px 0 10px}
+dl{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:9px;margin:0;font-weight:530;line-height:1.35}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.drawing small{display:block;margin-top:19px;border-top:1px solid var(--border);padding-top:16px;line-height:1.55;font-size:12px;color:var(--sub)}
+@media(max-width:740px){.drawing{grid-template-columns:1fr;gap:16px}dialog{padding:20px}}
+[hidden]{display:none!important}
+@media(min-width:901px) and (max-height:740px){
+  header{height:72px}.title{top:81px}#panel{top:81px;max-height:calc(100dvh - 100px);padding:21px 24px}.control-label{margin-top:16px}hr{margin:18px 0}.effects button{height:68px}.dock{gap:8px;bottom:16px}.readout{bottom:23px}
+}
+@media(max-width:1050px){.angles button{padding:0 10px}.zoom button{width:34px;min-width:34px}.controls{gap:6px}}
+@media(max-width:900px){
+  :root{--gutter:5.2vw}
+  :root[data-theme="matte"] body{background:radial-gradient(ellipse 68vw 40dvh at 50% clamp(291px,39dvh,470px),#343840,#1e2127 48%,#0c0d10 87%,#08090b)}
+  header{height:74px}.brand{font-size:15px;letter-spacing:1.8px;gap:7px}.brand svg{width:34px}.brand small{display:none}
+  #stage{width:100%;height:69dvh;min-height:530px;max-height:830px}
+  .title{top:87px}.title h1{font-size:30px}.finish{font-size:12px;margin-top:7px}
+  #panel{width:calc(100% - 2 * var(--gutter));max-width:610px;max-height:none;overflow:visible;position:relative;margin:0 auto;inset:auto;transform:none;padding:20px 24px}
+  .control-label{margin-top:17px}hr{margin:18px 0}
+  .dock{bottom:20px;gap:11px}.angles button{padding:0 13px}.hint{font-size:11px}.readout{position:relative;inset:auto;margin:12px auto}
+  .export{height:38px;padding:0 14px;font-size:12px}.icon-button{width:38px;height:38px}.icon-button svg{width:17px}
+}
+@media(max-width:900px) and (max-height:820px){
+  #panel{padding:16px 19px}.appearance{margin-bottom:14px}.effects button{height:61px;gap:4px;padding:6px 0}
+  #colors,.control-label,#layers .control-label{margin-top:12px}hr{margin:12px 0}
+  .readout{margin:6px auto}
+}
+@media(max-width:600px){
+  .title h1{font-size:clamp(22px,7.3vw,30px)}
+  .dock,.controls{display:contents}
+  .angles{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);gap:0}
+  .angles button{padding:0 clamp(7px,2.7vw,16px);font-size:12px;min-width:32px;height:35px;gap:5px}
+  .zoom{position:absolute;top:88px;right:var(--gutter);gap:0;padding:3px}
+  .zoom span{display:none}.zoom button{height:32px;min-width:32px}
+  .actions{gap:6px}.hint{display:none}
+  .readout{font-size:11px}
+}
+@media(max-width:390px){.angles button{padding:0 7px}.brand{font-size:13px}.export{padding:0 11px}.brand svg{width:29px}}
+@media(max-width:350px){.angles button svg{display:none}.zoom button{width:32px}.export{padding:0 9px;gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="display:none" aria-hidden="true">
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+</svg>
+<header>
+<div class="brand">GLOCRL<small>Mouse Control</small></div>
+  <div class="actions"><a class="export" id="download" download="Model-O-Classic.glb"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Export GLB</a><button id="fullscreen" class="icon-button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+</header>
+<main>
+<section id="stage" aria-label="Interactive model">
+  <div class="title"><h1>Model O Classic</h1><p class="finish">Wireless</p></div>
+  <canvas id="scene" tabindex="0" aria-label="Model O Classic. Drag or use arrow keys to rotate, scroll or use plus and minus to zoom. Home resets the camera."></canvas>
+  <p id="message" role="status">Loading model…</p>
+  <div class="dock">
+    <div class="controls">
+      <nav class="angles" aria-label="Camera angle">
+        <button data-view="3D" aria-pressed="true"><svg><use href="#cube"/></svg>3D</button>
+        <button data-view="Top">Top</button><button data-view="Left">Left</button><button data-view="Right">Right</button><button data-view="Front">Front</button><button data-view="Rear">Rear</button><button data-view="Base">Base</button>
+      </nav>
+      <div class="zoom">
+        <button id="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="in" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button><span></span>
+        <button id="reset" aria-label="Reset camera" title="Reset camera"><svg><use href="#rotate"/></svg></button>
+      </div>
+    </div>
+    <p class="hint"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Drag to rotate<b></b>Scroll to zoom</p>
+  </div>
+</section>
+<aside id="panel" aria-label="Mouse settings">
+  <div class="row"><strong>Device settings</strong><button class="refresh" id="refreshDevice" type="button">Refresh</button></div>
+  <p id="device-status" role="status">Checking mouse connection…</p>
+  <p class="device-note" id="connection-help">Website hardware controls require the local device bridge running on this computer.</p>
+  <nav class="tabs" role="tablist" aria-label="Settings">
+    <button id="tab-lighting" type="button" role="tab" aria-controls="panel-lighting" aria-selected="true" tabindex="0" data-tab="lighting">Lighting</button>
+    <button id="tab-controls" type="button" role="tab" aria-controls="panel-controls" aria-selected="false" tabindex="-1" data-tab="controls">Controls</button>
+    <button id="tab-hotkeys" type="button" role="tab" aria-controls="panel-hotkeys" aria-selected="false" tabindex="-1" data-tab="hotkeys">Hotkeys</button>
+    <button id="tab-profiles" type="button" role="tab" aria-controls="panel-profiles" aria-selected="false" tabindex="-1" data-tab="profiles">Profiles</button>
+    <button id="tab-view" type="button" role="tab" aria-controls="panel-view" aria-selected="false" tabindex="-1" data-tab="view">View</button>
+  </nav>
+  <section class="tab-panel" id="panel-lighting" role="tabpanel" aria-labelledby="tab-lighting">
+    <div class="row"><div class="headline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><h2>Mouse lighting</h2></div></div>
+    <p class="device-note">Choose an effect, adjust its settings, then press Apply to change the mouse.</p>
+    <div class="effects hardware" role="group" aria-label="Mouse lighting effects">
+      <button type="button" data-fx="glorious" aria-pressed="true">Glorious</button>
+      <button type="button" data-fx="wave" aria-pressed="false">Wave</button>
+      <button type="button" data-fx="rainbow" aria-pressed="false">Rainbow</button>
+      <button type="button" data-fx="heartbeat" aria-pressed="false">Heartbeat</button>
+      <button type="button" data-fx="digital" aria-pressed="false">Digital</button>
+      <button type="button" data-fx="breathing" aria-pressed="false">Breathing</button>
+      <button type="button" data-fx="matrix" aria-pressed="false">Matrix</button>
+      <button type="button" data-fx="solid" aria-pressed="false">Solid</button>
+      <button type="button" data-fx="off" aria-pressed="false">Off</button>
+    </div>
+    <fieldset id="lighting" aria-label="Settings for selected lighting effect">
+      <div id="colorBlock" hidden>
+        <div class="control-label">Color</div>
+        <div id="colors"><label id="picker" title="Custom color"><svg><use href="#plus"/></svg><input id="custom" type="color" value="#705bff" aria-label="Custom color"></label></div>
+      </div>
+      <div id="brightnessBlock"><label class="control-label" for="brightness">Brightness<output id="level" for="brightness">50%</output></label><input id="brightness" type="range" value="50" min="0" max="100"></div>
+      <div id="motion"><label class="control-label" for="speed">Speed<output id="rate" for="speed">50%</output></label><input id="speed" type="range" min="5" max="100" value="50"></div>
+    </fieldset>
+    <button class="apply" id="applyLighting" type="button" disabled>Apply to mouse</button>
+    <p class="device-note">The 3D LEDs illustrate the selected effect. The mouse may show a different pattern.</p>
+  </section>
+  <section class="tab-panel" id="panel-controls" role="tabpanel" aria-labelledby="tab-controls" hidden>
+    <h2>Controls</h2>
+    <div class="device-line"><label for="deviceDpi">Current DPI stage</label><input id="deviceDpi" type="number" min="100" max="19000" step="50" value="800"><button class="apply" data-setting="dpi" type="button" disabled>Apply</button></div>
+    <div class="device-line"><label for="deviceDebounce">Debounce time</label><input id="deviceDebounce" type="number" min="0" max="16" step="1" value="0"><button class="apply" data-setting="debounce" type="button" disabled>Apply</button></div>
+    <div class="device-line"><label for="devicePolling">Polling rate</label><select id="devicePolling"><option value="125">125 Hz</option><option value="250">250 Hz</option><option value="500">500 Hz</option><option value="1000">1000 Hz</option></select><button class="apply" data-setting="polling" type="button" disabled>Apply</button></div>
+    <div class="device-line"><label for="deviceLiftOff">Lift-off distance</label><select id="deviceLiftOff"><option value="low">Low · 1 mm</option><option value="high">High · 2 mm</option></select><button class="apply" data-setting="liftOff" type="button" disabled>Apply</button></div>
+    <p class="device-note">A cleaner alternative when CORE does not apply your changes. Low debounce can register rapid clicks from drag clicking, used for right-click block placement while bridging in Minecraft; raise it if you get unintended double-clicks. Right-click also opens chests and uses items.</p>
+  </section>
+  <section class="tab-panel" id="panel-hotkeys" role="tabpanel" aria-labelledby="tab-hotkeys" hidden>
+    <h2>Hotkeys</h2>
+    <p class="device-note">Button remapping and macros cannot yet be written to this mouse with the available device helper. Use the official Glorious CORE app for button macros.</p>
+  </section>
+  <section class="tab-panel" id="panel-profiles" role="tabpanel" aria-labelledby="tab-profiles" hidden>
+    <h2>Profiles</h2>
+    <div class="device-line"><label for="deviceProfile">Active profile</label><select id="deviceProfile"><option value="1">Profile 1</option><option value="2">Profile 2</option><option value="3">Profile 3</option></select><button class="apply" data-setting="profile" type="button" disabled>Activate</button></div>
+    <div class="device-line"><label for="deviceStage">Active DPI stage</label><select id="deviceStage"><option value="1">Stage 1</option><option value="2">Stage 2</option><option value="3">Stage 3</option><option value="4">Stage 4</option></select><button class="apply" data-setting="stage" type="button" disabled>Activate</button></div>
+    <p class="device-note" id="stage-values"></p>
+    <div class="device-line"><label for="deviceSleep">Sleep timeout</label><select id="deviceSleep"><option value="never">Never</option><option value="1">1 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><button class="apply" data-setting="sleep" type="button" disabled>Apply</button></div>
+  </section>
+  <section class="tab-panel" id="panel-view" role="tabpanel" aria-labelledby="tab-view" hidden>
+    <h2>View</h2>
+    <div class="appearance"><label for="theme">Appearance</label><select id="theme"><option value="light">Light mode</option><option value="matte">Matte black mode</option><option value="plain" selected>Plain black mode</option></select></div>
+    <div class="row"><div class="headline"><h2>Float</h2></div><button id="floatToggle" role="switch" aria-label="Float mouse preview" aria-checked="false" title="Gently float the 3D mouse"></button></div>
+    <p class="device-note">Slowly hover the 3D mouse above its shadow.</p>
+    <hr>
+    <section id="layers">
+      <div class="row"><div class="headline"><h2>Layers</h2></div><button id="resetLayers" aria-label="Reassemble mouse" title="Reassemble mouse"><svg><use href="#rotate"/></svg></button></div>
+      <label class="control-label" for="explode">Separation<output id="spread" for="explode">0%</output></label><input id="explode" type="range" min="0" max="100" value="0">
+    </section>
+  </section>
+  <p id="device-feedback" role="status" aria-live="polite"></p>
+</aside>
+<button class="readout" id="measure" title="View dimensions" aria-label="View dimensions" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M2 7h20v10H2zM6 7v4m4-4v2m4-2v4m4-4v2"/></svg>128 × 66 × 38 mm<svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+<dialog id="dimensions" aria-labelledby="sizeHeading">
+  <div class="row"><h2 id="sizeHeading">Dimensions</h2><button class="icon-button" id="closeSize" aria-label="Close dimensions" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+  <div class="drawing">
+    <canvas id="plan" width="1440" height="1140" aria-label="Orthographic top and side views. Length 128 mm, width 66 mm, height 38 mm."></canvas>
+    <section><h3>Model O Classic</h3>
+      <p>Overall size</p>
+      <dl><dt>Length</dt><dd>128 mm</dd><dt>Width</dt><dd>66 mm</dd><dt>Height</dt><dd>38 mm</dd></dl>
+      <p>Estimated from video and photos</p>
+      <dl><dt>Wheel rim width</dt><dd>≈ 8.6 mm</dd><dt>Wheel diameter</dt><dd>≈ 23.1 mm</dd><dt>Hexagon width</dt><dd>≈ 4.5 mm</dd><dt>Row spacing</dt><dd>≈ 5.1 mm</dd><dt>Light strip</dt><dd>≈ 1.5 mm</dd></dl>
+      <small>The assembled model matches the published overall size. Smaller features are estimated from the video and photos. Internal parts are illustrative.</small>
+    </section>
+  </div>
+</dialog>
+</main>
+<script id="asset" type="application/octet-stream">MOUSE_BINARY</script>
+<script>INLINE_CODE</script>
+</body></html>

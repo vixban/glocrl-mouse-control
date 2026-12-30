@@ -1,0 +1,37 @@
+[package]
+name = "inglorious"
+version = "0.6.2"
+edition = "2021"
+description = "Tiny open-source replacement for Glorious CORE: DPI, polling rate and more for Glorious Mice"
+repository = "https://github.com/jerkin-it/Inglorious"
+license-file = "LICENSE"
+readme = "README.md"
+keywords = ["mouse", "dpi", "hid", "glorious", "gaming"]
+
+[lib]
+name = "inglorious"
+path = "src/lib.rs"
+
+[[bin]]
+name = "inglorious"   # GUI (Slint)
+path = "src/main.rs"
+
+[[bin]]
+name = "gdpi"            # command line
+path = "src/bin/gdpi.rs"
+
+[dependencies]
+hidapi = "2.6"
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2"] }
+tray-icon = "0.27"
+winreg = "0.56"
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GLOCRL Mouse Control</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor">
+    <circle cx="18" cy="18" r="15" stroke-width="2.2" stroke-dasharray="13.2 2.51" transform="rotate(-5 18 18)"/>
+    <circle cx="18" cy="18" r="9.8" stroke-width="2.6" stroke-dasharray="12.5 2.9" transform="rotate(22 18 18)"/></g>
+    <circle cx="18" cy="18" r="4.7" fill="currentColor"/></svg>GLOCRL<span>Mouse Control</span></div>
+  <div class="profiles segmented" id="profile" role="group" aria-label="Active mouse profile"></div>
+  <div class="connection">
+    <button id="device" title="Device details"><span class="dot"></span><span id="link">Connecting</span>
+    <span id="power" hidden><span class="cell"><i></i></span><span id="percent"></span></span></button>
+    <button id="refresh" class="icon" title="Refresh mouse settings (F5)" aria-label="Refresh mouse settings" data-icon="refresh"></button>
+  </div>
+  <div class="system">
+    <button id="minimize" title="Minimize" aria-label="Minimize" data-icon="minimize"></button>
+    <button id="maximize" title="Maximize or restore" aria-label="Maximize or restore" data-icon="maximize"></button>
+    <button id="close" title="Close" aria-label="Close" data-icon="close"></button>
+  </div>
+</header>
+<main>
+  <section class="controls left" aria-label="Mouse performance">
+    <div class="group">
+      <h2><i data-icon="activity"></i>Performance</h2>
+      <div class="field">
+        <div class="line">
+          <label for="dpi">Sensitivity</label>
+          <button id="edit" class="textbutton" title="Edit DPI stages"><i data-icon="edit"></i>Edit stages</button>
+        </div>
+        <div class="dpiValue"><input id="dpi" type="text" inputmode="numeric" maxlength="5" spellcheck="false" aria-label="Active stage DPI" title="Enter 100 to 19,000 in steps of 50" placeholder="—"><small>DPI</small>
+          <div class="step"><button id="minus" title="Decrease DPI by 50" aria-label="Decrease DPI by 50" data-icon="minus"></button><button id="plus" title="Increase DPI by 50" aria-label="Increase DPI by 50" data-icon="plus"></button></div>
+        </div>
+        <div class="segmented" id="stages" role="group" aria-label="DPI stage"></div>
+      </div>
+      <div class="field">
+        <div class="line"><label for="debounce">Debounce time</label><output for="debounce" id="debounceOut">—</output></div>
+        <input id="debounce" type="range" min="0" max="16" step="1" value="0" aria-label="Debounce time in milliseconds">
+        <div class="ticks"></div><div class="rangeLabels"><span>0 ms</span><span>16 ms</span></div>
+      </div>
+    </div>
+    <div class="group">
+      <h2><i data-icon="sensor"></i>Sensor</h2>
+      <div class="field"><div class="line"><span>Polling rate</span><span class="unit">Hz</span></div>
+        <div class="segmented" id="poll" role="group" aria-label="Polling rate in hertz"></div>
+      </div>
+      <div class="field"><div class="line">Lift-off distance</div><div class="segmented" id="lod" role="group" aria-label="Lift-off distance"></div></div>
+    </div>
+  </section>
+  <section class="viewer" aria-label="Mouse preview">
+    <div class="title"><div>GLOCRL</div><h1>Model O Classic</h1></div>
+    <div id="stage">
+      <div id="dial" aria-hidden="true">
+        <svg viewBox="0 0 440 440"><g fill="none" stroke="currentColor">
+          <circle class="track" cx="220" cy="220" r="212" stroke-dasharray="166 37 112 18" />
+          <g class="ticks-ring"></g>
+          <circle class="inner" cx="220" cy="220" r="179" stroke-dasharray="1.7 6.33" />
+          <circle class="bands" cx="220" cy="220" r="183" stroke-dasharray="83 14 21 170 35 10 121 121" />
+        </g></svg>
+      </div>
+      <canvas id="mouse" tabindex="0" role="img" aria-label="3D mouse. Drag or use arrow keys to turn. Scroll to zoom. Double-click or press Home to reset."></canvas>
+      <div id="fallback" hidden></div>
+    </div>
+    <div class="viewtools">
+      <span id="hint"><i data-icon="orbit"></i>Drag to rotate</span>
+      <div class="viewbuttons">
+        <button id="studio" title="Open the detailed 3D model and controls">3D Studio</button>
+        <button class="icon" id="reset" title="Reset view (Home)" aria-label="Reset view" data-icon="reset"></button>
+        <button class="icon" id="pause" aria-label="Pause motion" title="Pause motion" data-icon="pause"></button>
+        <button class="icon" id="expand" title="Expand preview" aria-label="Expand preview" data-icon="expand"></button>
+      </div>
+    </div>
+  </section>
+  <section class="controls right" aria-label="Lighting and power">
+    <div class="group">
+      <h2><i data-icon="sun"></i>Lighting</h2>
+      <div class="field">
+        <div class="line"><label for="effect">Effect</label></div>
+        <div class="selectbox"><span class="spectrum" aria-hidden="true"></span>
+          <select id="effect" aria-label="Lighting effect"></select><i data-icon="down"></i>
+        </div>
+      </div>
+      <div class="field" id="colorRow" hidden>
+        <div class="line"><label for="color">Color</label>
+          <div class="colorPicker"><input id="hex" maxlength="7" spellcheck="false" aria-label="Hex color"><input id="color" type="color" value="#ff0000" aria-label="Pick a color"></div>
+        </div>
+      </div>
+      <div class="field" id="brightRow">
+        <div class="line"><label for="brightness">Brightness</label><output id="brightnessOut" for="brightness">—</output></div>
+        <input id="brightness" aria-label="Brightness in percent" type="range" min="0" max="100" value="100">
+      </div>
+      <div class="field" id="speedRow">
+        <div class="line"><label for="speed">Speed</label><output id="speedOut" for="speed">—</output></div>
+        <input id="speed" aria-label="Effect speed" type="range" min="5" max="100" value="50">
+      </div>
+      <p class="note" id="lightNote">Lighting applies to all profiles.</p>
+    </div>
+    <div class="group">
+      <h2><i data-icon="moon"></i>Power</h2>
+      <div class="field"><div class="line"><label for="sleep">Sleep after</label></div>
+        <div class="selectbox"><select id="sleep" aria-label="Sleep after"></select><i data-icon="down"></i></div>
+      </div>
+      <p class="note" id="sleepNote">Move the mouse to wake it.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <button id="details" title="View device details and commands"><i data-icon="terminal"></i><code id="last">gdpi status</code><i data-icon="up"></i></button>
+  <div id="feedback" role="status" aria-live="polite"><i data-icon="check"></i><span>Reading mouse…</span></div>
+</footer>
+<dialog id="sheet">
+  <div class="line"><h2><i data-icon="stages"></i>Edit DPI stages</h2><button class="icon" aria-label="Close editor" data-close data-icon="close"></button></div>
+  <p>DPI ranges from 100 to 19,000 in steps of 50.</p>
+  <div id="rows"></div>
+  <button class="textbutton" id="add"><i data-icon="plus"></i>Add stage</button>
+  <p id="invalid" role="alert"></p>
+  <div class="actions"><button data-close>Cancel</button><button id="apply" class="primary">Apply stages</button></div>
+</dialog>
+<dialog id="info">
+  <div class="line"><h2>Model O Classic Wireless</h2><button class="icon" aria-label="Close details" data-close data-icon="close"></button></div>
+  <p id="fw"></p>
+  <div class="scopes"><p><b>Per profile</b> DPI stages and debounce time</p><p><b>All profiles</b> Polling rate, lift-off, lighting and sleep</p></div>
+  <p id="memory">Lighting, polling rate and lift-off show the last values known to gdpi. Changes made in CORE may differ.</p>
+  <h3>Recent commands</h3>
+  <div id="log"></div>
+  <div class="line about"><span>GLOCRL Mouse Control 1.0 · gdpi 0.6.2</span><button id="notices" class="textbutton">Licenses</button></div>
+</dialog>
+<script>/*JS*/</script>
+</body>
+</html>

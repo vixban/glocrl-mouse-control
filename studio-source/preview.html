@@ -93,6 +93,7 @@ hr{border:0;border-top:1px solid var(--border);margin:25px 0}
 .apply:hover,.refresh:hover{filter:brightness(.87)}
 .apply:disabled{opacity:.42;cursor:not-allowed}
 .device-note{font-size:11px;line-height:1.45;color:var(--sub);margin-top:12px}
+.device-note a{text-decoration:underline;text-underline-offset:2px}
 #device-feedback{font-size:12px;line-height:1.4;min-height:18px;margin-top:13px;color:var(--sub)}
 .dock{position:absolute;bottom:var(--gap);left:50%;transform:translateX(-50%);gap:12px;flex-direction:column;white-space:nowrap}
 .angles,.zoom{background:var(--dock-bg);border:1px solid var(--border);backdrop-filter:blur(12px);border-radius:40px;box-shadow:0 4px 20px #0003;padding:5px;gap:2px}
@@ -196,7 +197,7 @@ dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 <aside id="panel" aria-label="Mouse settings">
   <div class="row"><strong>Device settings</strong><button class="refresh" id="refreshDevice" type="button">Refresh</button></div>
   <p id="device-status" role="status">Checking mouse connection…</p>
-  <p class="device-note" id="connection-help">Website hardware controls require the local device bridge running on this computer.</p>
+  <p class="device-note" id="connection-help">Website hardware controls need a local bridge on your computer. <a href="https://github.com/vixban/glocrl-mouse-control#public-website" target="_blank" rel="noopener">Setup guide</a> · <a href="https://github.com/vixban/glocrl-mouse-control/tree/main/downloads" target="_blank" rel="noopener">Windows app</a></p>
   <nav class="tabs" role="tablist" aria-label="Settings">
     <button id="tab-lighting" type="button" role="tab" aria-controls="panel-lighting" aria-selected="true" tabindex="0" data-tab="lighting">Lighting</button>
     <button id="tab-controls" type="button" role="tab" aria-controls="panel-controls" aria-selected="false" tabindex="-1" data-tab="controls">Controls</button>

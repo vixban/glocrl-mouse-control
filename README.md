@@ -62,5 +62,13 @@ The project is independent and is not affiliated with or endorsed by Glorious. T
 
 The GitHub Pages site serves `docs/index.html`. Anyone can explore the 3D model without installing anything. Browser hardware controls require the trusted `gdpi.exe` helper and a local Node.js bridge on each visitor's own Windows PC. The desktop app in `downloads/` controls the mouse directly without a website bridge. A remote website cannot change another computer's mouse on its own.
 
-To use browser controls, install Node.js, then in PowerShell set `GDPI_PATH` to the trusted `work/gdpi.exe` path and `PREVIEW_ORIGIN` to `https://vixban.github.io`, and run `node studio-source/device-bridge.mjs`. The bridge binds only to `127.0.0.1` and accepts only the configured origin. Your browser may ask for loopback network permission. Keep this helper running while using the website; close it afterward.
+To use browser controls, install Node.js, clone this repository, then run these commands in PowerShell from the repository folder:
+
+```powershell
+$env:GDPI_PATH = (Resolve-Path '.\work\gdpi.exe').Path
+$env:PREVIEW_ORIGIN = 'https://vixban.github.io'
+node .\studio-source\device-bridge.mjs
+```
+
+The bridge binds only to `127.0.0.1` and accepts only the configured origin. Your browser may ask for loopback network permission. Keep this helper running while using the website; close it afterward.
 
